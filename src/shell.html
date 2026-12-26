@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KisiCitra · Filter piksel</title><style>/*STYLE*/</style>
+</head>
+<body>
+<header class="head"><div class="brand"><span aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4h16v16H4zM4 9h16M4 15h16M9 4v16m6-16v16"/><path d="M10 10h4v4h-4z" fill="currentColor" stroke="none"/></svg></span><div><h1>KisiCitra</h1><p>Laboratorium filter citra</p></div></div><div class="actions"><button type="button" id="example">Coba Contoh</button><button type="button" id="open">Buka gambar</button><input id="file" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" hidden></div></header>
+<main>
+<div class="intro"><h2>Bagaimana filter mengubah satu piksel?</h2><p>Bandingkan citra dan periksa hitungan pada piksel yang dipilih.</p></div>
+<p id="notice" role="status">Buka gambar atau gunakan pola contoh sintetis.</p>
+<div class="layout">
+<section class="panel stage" aria-labelledby="view-title">
+<div class="bar"><div><h2 id="view-title">Perbandingan citra</h2><p id="meta">PNG, JPEG, atau WebP</p></div><button id="save" type="button" disabled>Unduh PNG</button></div>
+<div id="empty"><strong>Belum ada citra</strong><p>Contoh membuka pola dengan bidang dan tepi untuk menelusuri hasil kernel.</p></div>
+<div id="work" hidden>
+<div class="pair">
+<figure><figcaption>Grayscale asal</figcaption><div class="surface"><div class="imagebox"><canvas id="before" role="img" aria-label="Citra grayscale sumber"></canvas><span class="cursor" aria-hidden="true"></span></div></div></figure>
+<figure><figcaption>Hasil filter</figcaption><div class="surface"><div class="imagebox"><canvas id="after" role="img" aria-label="Citra hasil filter"></canvas><span class="cursor" aria-hidden="true"></span></div></div></figure>
+</div>
+<section class="inspect" aria-labelledby="pixel-title">
+<div><h2 id="pixel-title">Hitung satu piksel</h2><p class="hint">Klik citra atau isi koordinat dari sudut kiri atas.</p>
+<form id="point-form"><div><label for="x">X</label><input id="x" type="number" min="0" step="1" required></div><div><label for="y">Y</label><input id="y" type="number" min="0" step="1" required></div><button type="submit" id="point">Periksa</button></form>
+<p id="equation" aria-live="polite"></p></div>
+<table><caption>Nilai piksel × bobot</caption><tbody id="terms"></tbody></table>
+</section>
+</div>
+</section>
+<aside class="panel settings" aria-labelledby="kernel-title">
+<div class="bar"><div><h2 id="kernel-title">Kernel 3 × 3</h2><p>Bobot ditulis sesuai arah pemindaian.</p></div></div>
+<form id="kernel-form" novalidate>
+<label for="preset">Preset</label><select id="preset"><option value="sobel">Sobel X</option><option value="blur">Rata-rata 3 × 3</option><option value="sharpen">Pertajam</option><option value="identity">Identitas</option><option value="custom" disabled>Kustom</option></select>
+<fieldset><legend>Bobot</legend><div class="weights" id="weights"></div></fieldset>
+<div class="fields"><div><label for="divisor">Pembagi</label><input id="divisor" type="number" min="1" max="256" step="1" required></div><div><label for="mode">Output</label><select id="mode"><option value="clip">Potong 0–255</option><option value="abs">Nilai absolut</option></select></div></div>
+<label for="border">Piksel di luar tepi</label><select id="border"><option value="edge">Ulang piksel tepi</option><option value="zero">Isi dengan nol</option></select>
+<button class="primary" id="apply" type="submit" disabled>Terapkan filter</button>
+</form>
+</aside>
+</div>
+</main>
+<footer>Intensitas 0–255 · Grayscale · Citra kerja maksimal 384 piksel di sisi terpanjang</footer>
+<script type="module">/*SCRIPT*/</script>
+</body>
+</html>

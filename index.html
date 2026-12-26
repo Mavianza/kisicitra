@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KisiCitra · Filter piksel</title><style>:root{color-scheme:light;--ink:#222b3d;--mute:#505d71;--paper:#f0f1ee;--panel:#fffdfa;--border:#d0d6dc;--blue:#355387;--head:#232c47;--accent:#f0c68c;font:15px/1.45 system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink)}
+h1,h2,p,figure{margin:0}h2{font-size:1.05rem;line-height:1.2}p{color:var(--mute)}
+button,input,select{font:inherit}
+button,input,select{min-height:38px;border:1px solid #a0aebc;border-radius:5px;padding:6px 8px;color:var(--ink);background:var(--panel)}
+button{font-weight:680;cursor:pointer;transition:background .14s}button:hover:not(:disabled){background:#f7ead6}button:active:not(:disabled){background:#efd7b7}
+button:disabled{background:#eceeeb;color:#5c6671;border-color:#ced4d8;cursor:default}
+:focus-visible{outline:3px solid #3766a7;outline-offset:3px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(24px,calc((100vw - 1240px)/2));background:var(--head);color:#f8faff}
+.head :focus-visible{outline-color:#f1cd98}
+.brand,.actions,.bar{display:flex;align-items:center;gap:9px}.brand{gap:11px}
+.brand>span{display:grid;place-items:center;width:43px;height:43px;border:1px solid #7485a3;border-radius:6px;color:#f1cd98}
+.brand h1{font-size:1.34rem;letter-spacing:-.025em;line-height:1.1}.brand p{font-size:.82rem;color:#ced9ec;margin-top:3px}
+#example{background:var(--accent);border-color:var(--accent)}#example:hover:not(:disabled){background:#f7d8ac}
+main,footer{width:calc(100% - 48px);max-width:1240px;margin-inline:auto}
+.intro{margin:20px 0 11px}.intro h2{font-size:clamp(1.25rem,2.65vw,1.87rem);letter-spacing:-.033em}.intro p{margin-top:5px}
+#notice{min-height:34px;margin-bottom:12px;padding:6px 9px;border-left:3px solid #5a779e;background:#e6ebf0;font-size:.87rem;overflow-wrap:anywhere}
+#notice[data-kind=error]{border-color:#af4c3b;background:#f9e8e1;color:#862e24}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(255px,290px);gap:12px;align-items:start}
+.panel{border:1px solid var(--border);background:var(--panel);border-radius:7px;min-width:0}
+.bar{justify-content:space-between;padding:11px 13px;border-bottom:1px solid var(--border)}.bar p{font-size:.81rem;margin-top:3px;overflow-wrap:anywhere}.bar button{white-space:nowrap;font-size:.83rem}
+#empty{min-height:320px;display:grid;place-content:center;text-align:center;padding:16px}
+#empty p{max-width:38ch;margin-top:6px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:10px 13px}
+figcaption{font-size:.83rem;font-weight:680;margin:0 0 4px}.surface{min-height:169px;background:#e7e9e9;display:grid;place-items:center;border:1px solid #d5dade}
+.imagebox{position:relative;width:min(100%,var(--maximg,400px));margin-inline:auto}
+canvas{width:100%;height:auto;display:block;image-rendering:pixelated;cursor:crosshair}
+.cursor{position:absolute;width:13px;height:13px;border:2px solid #f0cc72;box-shadow:0 0 0 1px #1e2941;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none}
+.inspect{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:12px;padding:10px 13px 12px;border-top:1px solid var(--border)}
+.hint,#equation{font-size:.82rem}.hint{margin-top:3px}#equation{margin-top:6px;overflow-wrap:anywhere}
+#point-form{display:flex;align-items:end;gap:6px;margin-top:5px;flex-wrap:wrap}
+label,legend{display:block;font-size:.8rem;font-weight:680;margin-bottom:3px}
+#point-form input{width:68px}
+table{border-collapse:collapse;font: .79rem/1.35 ui-monospace,Consolas,monospace;width:100%}
+caption{text-align:left;color:var(--mute);margin-bottom:3px}td{border:1px solid #dce0e4;padding:5px 4px;text-align:center;overflow-wrap:anywhere}td[data-center]{background:#e9eff7;font-weight:700}
+#kernel-form{padding:10px 12px}
+#kernel-form select{width:100%}
+fieldset{border:0;padding:0;margin:8px 0 9px;min-width:0}.weights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.weights input{width:100%;min-width:0;font-variant-numeric:tabular-nums;text-align:center}
+.fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:5px;margin-bottom:8px}.fields input{width:100%;min-width:0}
+.primary{background:var(--blue);border-color:var(--blue);color:white;width:100%;margin-top:10px}
+.primary:hover:not(:disabled){background:#284369}.primary:active:not(:disabled){background:#213857}
+footer{padding:12px 0 16px;font-size:.79rem;color:var(--mute)}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.settings{grid-row:1}#empty{min-height:185px}}
+@media(max-width:450px){main,footer{width:calc(100% - 24px)}.head{padding-inline:12px;flex-wrap:wrap}.surface{min-height:110px}.inspect{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="head"><div class="brand"><span aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4h16v16H4zM4 9h16M4 15h16M9 4v16m6-16v16"/><path d="M10 10h4v4h-4z" fill="currentColor" stroke="none"/></svg></span><div><h1>KisiCitra</h1><p>Laboratorium filter citra</p></div></div><div class="actions"><button type="button" id="example">Coba Contoh</button><button type="button" id="open">Buka gambar</button><input id="file" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" hidden></div></header>
+<main>
+<div class="intro"><h2>Bagaimana filter mengubah satu piksel?</h2><p>Bandingkan citra dan periksa hitungan pada piksel yang dipilih.</p></div>
+<p id="notice" role="status">Buka gambar atau gunakan pola contoh sintetis.</p>
+<div class="layout">
+<section class="panel stage" aria-labelledby="view-title">
+<div class="bar"><div><h2 id="view-title">Perbandingan citra</h2><p id="meta">PNG, JPEG, atau WebP</p></div><button id="save" type="button" disabled>Unduh PNG</button></div>
+<div id="empty"><strong>Belum ada citra</strong><p>Contoh membuka pola dengan bidang dan tepi untuk menelusuri hasil kernel.</p></div>
+<div id="work" hidden>
+<div class="pair">
+<figure><figcaption>Grayscale asal</figcaption><div class="surface"><div class="imagebox"><canvas id="before" role="img" aria-label="Citra grayscale sumber"></canvas><span class="cursor" aria-hidden="true"></span></div></div></figure>
+<figure><figcaption>Hasil filter</figcaption><div class="surface"><div class="imagebox"><canvas id="after" role="img" aria-label="Citra hasil filter"></canvas><span class="cursor" aria-hidden="true"></span></div></div></figure>
+</div>
+<section class="inspect" aria-labelledby="pixel-title">
+<div><h2 id="pixel-title">Hitung satu piksel</h2><p class="hint">Klik citra atau isi koordinat dari sudut kiri atas.</p>
+<form id="point-form"><div><label for="x">X</label><input id="x" type="number" min="0" step="1" required></div><div><label for="y">Y</label><input id="y" type="number" min="0" step="1" required></div><button type="submit" id="point">Periksa</button></form>
+<p id="equation" aria-live="polite"></p></div>
+<table><caption>Nilai piksel × bobot</caption><tbody id="terms"></tbody></table>
+</section>
+</div>
+</section>
+<aside class="panel settings" aria-labelledby="kernel-title">
+<div class="bar"><div><h2 id="kernel-title">Kernel 3 × 3</h2><p>Bobot ditulis sesuai arah pemindaian.</p></div></div>
+<form id="kernel-form" novalidate>
+<label for="preset">Preset</label><select id="preset"><option value="sobel">Sobel X</option><option value="blur">Rata-rata 3 × 3</option><option value="sharpen">Pertajam</option><option value="identity">Identitas</option><option value="custom" disabled>Kustom</option></select>
+<fieldset><legend>Bobot</legend><div class="weights" id="weights"></div></fieldset>
+<div class="fields"><div><label for="divisor">Pembagi</label><input id="divisor" type="number" min="1" max="256" step="1" required></div><div><label for="mode">Output</label><select id="mode"><option value="clip">Potong 0–255</option><option value="abs">Nilai absolut</option></select></div></div>
+<label for="border">Piksel di luar tepi</label><select id="border"><option value="edge">Ulang piksel tepi</option><option value="zero">Isi dengan nol</option></select>
+<button class="primary" id="apply" type="submit" disabled>Terapkan filter</button>
+</form>
+</aside>
+</div>
+</main>
+<footer>Intensitas 0–255 · Grayscale · Citra kerja maksimal 384 piksel di sisi terpanjang</footer>
+<script type="module">const LIMIT=384;
+const PRESETS={
+  blur:{kernel:[1,1,1,1,1,1,1,1,1],divisor:9,mode:'clip'},
+  sobel:{kernel:[-1,0,1,-2,0,2,-1,0,1],divisor:1,mode:'abs'},
+  sharpen:{kernel:[0,-1,0,-1,5,-1,0,-1,0],divisor:1,mode:'clip'},
+  identity:{kernel:[0,0,0,0,1,0,0,0,0],divisor:1,mode:'clip'},
+};
+
+function extent(n) {
+  return Number.isInteger(n)&&n>=1&&n<=LIMIT;
+}
+function config(kernel,divisor,mode,border) {
+  if(!Array.isArray(kernel)||kernel.length!==9||kernel.some(x=>!Number.isInteger(x)||x< -32||x>32)){
+    throw new Error('Isi sembilan bobot dengan bilangan bulat −32 sampai 32.');
+  }
+  if(!Number.isInteger(divisor)||divisor<1||divisor>256)throw new Error('Pembagi harus bilangan bulat 1–256.');
+  if(!['clip','abs'].includes(mode)||!['edge','zero'].includes(border))throw new Error('Pilih mode output dan tepi yang tersedia.');
+  return {kernel:[...kernel],divisor,mode,border};
+}
+function gray(rgba,width,height) {
+  if(!extent(width)||!extent(height)||rgba.length!==width*height*4)throw new Error('Dimensi citra kerja tidak valid.');
+  const out=new Uint8Array(width*height);
+  for(let i=0;i<out.length;i++){
+    const p=i*4;
+    out[i]=Math.round((299*rgba[p]+587*rgba[p+1]+114*rgba[p+2])/1000);
+  }
+  return out;
+}
+function validity(pixels,width,height) {
+  if(!(pixels instanceof Uint8Array)||!extent(width)||!extent(height)||pixels.length!==width*height) {
+    throw new Error('Dimensi citra kerja tidak valid.');
+  }
+}
+function at(data,w,h,x,y,border){
+  if(x>=0&&x<w&&y>=0&&y<h)return data[y*w+x];
+  if(border==='zero')return 0;
+  return data[Math.max(0,Math.min(h-1,y))*w+Math.max(0,Math.min(w-1,x))];
+}
+function channel(sum,{divisor,mode}) {
+  const scaled=sum/divisor;
+  const adjusted=mode==='abs'?Math.abs(scaled):scaled;
+  return Math.min(255,Math.max(0,Math.round(adjusted)));
+}
+function compute(data,w,h,x,y,options,values){
+  let sum=0,index=0;
+  for(let dy=-1;dy<=1;dy++){
+    for(let dx=-1;dx<=1;dx++){
+      const pixel=at(data,w,h,x+dx,y+dy,options.border);
+      const weight=options.kernel[index++];
+      if(values)values.push({pixel,weight,product:pixel*weight});
+      sum+=pixel*weight;
+    }
+  }
+  return sum;
+}
+function transform(pixels,w,h,options){
+  validity(pixels,w,h);
+  const result=new Uint8Array(pixels.length);
+  for(let y=0;y<h;y++){
+    for(let x=0;x<w;x++){
+      result[y*w+x]=channel(compute(pixels,w,h,x,y,options),options);
+    }
+  }
+  return result;
+}
+function explain(pixels,w,h,x,y,options){
+  validity(pixels,w,h);
+  if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||x>=w||y<0||y>=h)throw new Error('Koordinat berada di luar citra.');
+  const values=[];
+  const sum=compute(pixels,w,h,x,y,options,values);
+  return {values,sum,scaled:sum/options.divisor,output:channel(sum,options)};
+}
+
+const $=id=>document.getElementById(id);
+const integer=new Intl.NumberFormat('id-ID');
+const decimals=new Intl.NumberFormat('id-ID',{maximumFractionDigits:3});
+let active=null,busy=false,point={x:0,y:0};
+const weights=Array.from({length:9},(_,i)=>{
+  const input=document.createElement('input');
+  input.type='number';input.min='-32';input.max='32';input.step='1';input.required=true;
+  input.setAttribute('aria-label',`Bobot baris ${1+Math.floor(i/3)} kolom ${1+i%3}`);
+  $('weights').append(input);
+  return input;
+});
+
+function feedback(message,kind='info'){
+  $('notice').textContent=message;
+  $('notice').dataset.kind=kind;
+}
+function controls(){
+  for(const id of ['example','open','preset','mode','border'])$(id).disabled=busy;
+  for(const id of ['apply','save','point'])$(id).disabled=busy||!active;
+  for(const input of [...weights,$('divisor'),$('x'),$('y')])input.readOnly=busy;
+  $('kernel-form').setAttribute('aria-busy',String(busy));
+}
+function selected(){
+  return config(weights.map(x=>x.valueAsNumber),$('divisor').valueAsNumber,$('mode').value,$('border').value);
+}
+function preset(name){
+  const preset=PRESETS[name];
+  $('preset').value=name;
+  for(const [i,input] of weights.entries())input.value=preset.kernel[i];
+  $('divisor').value=preset.divisor;
+  $('mode').value=preset.mode;
+}
+function custom(){
+  $('preset').value='custom';
+  if(active)feedback('Kernel diedit. Terapkan filter untuk memperbarui hasil.');
+}
+function sample(){
+  const width=240,height=150,data=new Uint8Array(width*height);
+  for(let y=0;y<height;y++){
+    for(let x=0;x<width;x++){
+      let value=42;
+      if(x>=24&&x<216&&y>=20&&y<130)value=x<48?72:x<118?145:x<188?208:240;
+      if((x-77)**2+(y-82)**2<=26**2)value=225;
+      if(x>149&&x<204&&y>83&&y<115)value=(x+y)%4<2?38:105;
+      if(y>130&&x>24&&x<216)value=70+Math.floor((x-25)*0.8);
+      data[y*width+x]=value;
+    }
+  }
+  return {width,height,data,name:'Pola sintetis',start:{x:118,y:50}};
+}
+async function readPicture(file){
+  if(file.size>8*1024*1024)throw new Error('Berkas gambar maksimal 8 MiB.');
+  const b=new Uint8Array(await file.slice(0,12).arrayBuffer());
+  const png=[137,80,78,71,13,10,26,10].every((v,i)=>b[i]===v);
+  const jpg=b[0]===255&&b[1]===216&&b[2]===255;
+  const webp=[82,73,70,70,87,69,66,80].every((v,i)=>b[i<4?i:i+4]===v);
+  if(!png&&!jpg&&!webp)throw new Error('Pilih gambar PNG, JPEG, atau WebP.');
+  let bitmap;
+  try{bitmap=await createImageBitmap(file)}catch{throw new Error('Gambar tidak terbaca. Periksa format atau kerusakan berkas.')}
+  try{
+    const scale=Math.min(1,LIMIT/Math.max(bitmap.width,bitmap.height));
+    const width=Math.max(1,Math.round(bitmap.width*scale)),height=Math.max(1,Math.round(bitmap.height*scale));
+    const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    ctx.fillStyle='#ffffff';ctx.fillRect(0,0,width,height);
+    ctx.drawImage(bitmap,0,0,width,height);
+    const data=gray(ctx.getImageData(0,0,width,height).data,width,height);
+    return {width,height,data,name:file.name,start:{x:Math.floor(width/2),y:Math.floor(height/2)}};
+  } finally { bitmap.close() }
+}
+function paint(canvas,pixels,w,h){
+  canvas.width=w;canvas.height=h;
+  const ctx=canvas.getContext('2d');
+  const image=ctx.createImageData(w,h);
+  for(let i=0;i<pixels.length;i++){
+    const p=i*4,v=pixels[i];
+    image.data[p]=v;image.data[p+1]=v;image.data[p+2]=v;image.data[p+3]=255;
+  }
+  ctx.putImageData(image,0,0);
+}
+function inspect(next){
+  if(!active)return;
+  const {width,height,data,options}=active;
+  const result=explain(data,width,height,next.x,next.y,options);
+  point=next;
+  $('x').value=point.x;$('y').value=point.y;
+  for(const mark of document.querySelectorAll('.cursor')){
+    mark.style.left=`${100*(point.x+0.5)/width}%`;
+    mark.style.top=`${100*(point.y+0.5)/height}%`;
+  }
+  const rows=[];
+  for(let y=0;y<3;y++){
+    const row=document.createElement('tr');
+    for(let x=0;x<3;x++){
+      const {pixel,weight}=result.values[y*3+x];
+      const cell=document.createElement('td');
+      cell.textContent=`${pixel} × ${weight}`;
+      if(y===1&&x===1)cell.setAttribute('data-center','');
+      row.append(cell);
+    }
+    rows.push(row);
+  }
+  $('terms').replaceChildren(...rows);
+  const mode=options.mode==='abs'?'Absolut dan potong':'Potong';
+  $('equation').textContent=`Jumlah ${integer.format(result.sum)} ÷ ${options.divisor} = ${decimals.format(result.scaled)}. ${mode} ke 0–255 → ${result.output}.`;
+}
+function render(picture,options,output,next){
+  const {width,height,data,name}=picture;
+  active={...picture,options};
+  $('meta').textContent=`${name} · ${width} × ${height} piksel kerja`;
+  $('empty').hidden=true;$('work').hidden=false;
+  $('x').max=width-1;$('y').max=height-1;
+  for(const box of document.querySelectorAll('.imagebox'))box.style.setProperty('--maximg',Math.round(214*width/height)+'px');
+  paint($('before'),data,width,height);
+  paint($('after'),output,width,height);
+  inspect(next);
+}
+async function apply(loader,keepPoint=false){
+  if(busy)return;
+  const focus=document.activeElement;
+  busy=true;controls();
+  feedback('Menghitung filter pada citra kerja…');
+  await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
+  try{
+    const options=selected();
+    const picture=await loader();
+    const output=transform(picture.data,picture.width,picture.height,options);
+    render(picture,options,output,keepPoint?point:picture.start);
+    feedback('Filter diterapkan. Klik citra untuk memeriksa piksel.');
+  }catch(error){
+    feedback(error.message+(active?' Hasil PNG sebelumnya tetap tersedia.':''),'error');
+  }finally{
+    busy=false;controls();
+    if(focus instanceof HTMLElement&&document.activeElement===document.body)focus.focus();
+  }
+}
+$('preset').addEventListener('change',event=>{
+  preset(event.target.value);
+  if(active)feedback('Preset dipilih. Terapkan filter untuk memperbarui hasil.');
+});
+for(const node of [...weights,$('divisor'),$('mode')])node.addEventListener('input',custom);
+$('border').addEventListener('change',()=>{if(active)feedback('Aturan tepi diedit. Terapkan filter untuk melihat perbedaannya.')});
+$('example').addEventListener('click',()=>{preset('sobel');$('border').value='edge';void apply(sample)});
+$('open').addEventListener('click',()=>$('file').click());
+$('file').addEventListener('change',()=>{
+  const [file]=$('file').files;
+  $('file').value='';
+  if(file)void apply(()=>readPicture(file));
+});
+$('kernel-form').addEventListener('submit',event=>{
+  event.preventDefault();if(active)void apply(()=>active,true);
+});
+$('point-form').addEventListener('submit',event=>{
+  event.preventDefault();if(!busy)inspect({x:$('x').valueAsNumber,y:$('y').valueAsNumber});
+});
+for(const canvas of [$('before'),$('after')])canvas.addEventListener('click',event=>{
+  if(busy||!active)return;
+  const rect=canvas.getBoundingClientRect();
+  const x=Math.max(0,Math.min(active.width-1,Math.floor((event.clientX-rect.left)*active.width/rect.width)));
+  const y=Math.max(0,Math.min(active.height-1,Math.floor((event.clientY-rect.top)*active.height/rect.height)));
+  inspect({x,y});
+});
+$('save').addEventListener('click',()=>{
+  if(busy||!active)return;
+  $('after').toBlob(blob=>{
+    if(!blob){feedback('PNG tidak dapat dibuat.','error');return}
+    const url=URL.createObjectURL(blob),link=document.createElement('a');
+    link.href=url;link.download='kisicitra-hasil.png';document.body.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    feedback('PNG dari filter terakhir diunduh.');
+  },'image/png');
+});
+preset('sobel');controls();
+</script>
+</body>
+</html>
